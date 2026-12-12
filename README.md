@@ -11,7 +11,7 @@ Juegos publicados en GitHub Pages para jugarlos **en la tele con un mando USB**,
   - manejo de su menú con la **cruceta y A** del mando o las **flechas y OK** del mando de la tele ([`js/nav.js`](js/nav.js)).
 
   El juego **no se modifica**: siempre se juega su última versión publicada.
-- Los parámetros extra pasan al juego tal cual, p. ej. `jugar.html?j=alicantegt&q=6` (calidad mínima) o `&fps=1` (contador de rendimiento).
+- AlicanteGT se abre con `q=6` (calidad mínima fija) porque en la tele, con calidad automática, la sube en el menú y la GPU se queda sin memoria. Los parámetros extra pasan al juego tal cual y mandan sobre los de por defecto, p. ej. `jugar.html?j=alicantegt&q=6` (calidad mínima) o `&fps=1` (contador de rendimiento).
 
 ## Juegos
 | Juego | Enlace |

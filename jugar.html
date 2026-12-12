@@ -28,6 +28,8 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
     alicantegt: {
       titulo: 'AlicanteGT',
       url: '/AlicanteGT/',
+      // calidad fija al mínimo: si no, en el menú (que no dibuja la ciudad) el ajuste automático la sube al máximo y la GPU de la tele se queda sin memoria
+      params: { q: '6' },
       // en el menú de inicio está el botón grande «Conducir libre» / «Salir a cronometrar»
       menu: function (d) { return botonTexto(d, /Conducir libre|Salir a cronometrar|Cargando Alicante|Continuar/); },
       inicial: function (d) { return botonTexto(d, /Conducir libre|Salir a cronometrar|Continuar/); },
@@ -48,7 +50,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
   document.title = j.titulo + ' — GhostJuegos';
 
   // Parámetros que pasan al juego tal cual (p. ej. ?q=6 calidad mínima, ?fps=1 contador)
-  var pasa = new URLSearchParams();
+  var pasa = new URLSearchParams(j.params || {});
   q.forEach(function (v, k) { if (k !== 'j') { pasa.set(k, v); } });
   var s = pasa.toString();
 

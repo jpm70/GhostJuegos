@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<title>GhostJuegos</title>
+<link rel="icon" href="img/logo.png">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#aviso{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);font:24px "Segoe UI",Roboto,Arial,sans-serif;color:#fff;background:rgba(11,10,26,.88);padding:14px 26px;border-radius:14px;transition:opacity .6s;pointer-events:none}
+</style>
+</head>
+<body>
+<iframe id="juego" allow="gamepad; fullscreen; autoplay" title="Juego"></iframe>
+<div id="aviso">Cargando…</div>
+<script src="js/mando.js"></script>
+<script src="js/nav.js"></script>
+<script>
+/* Abre un juego de jpm70.github.io dentro de un marco (mismo dominio) y le añade por fuera:
+ *  - el mando traducido a la distribución estándar (mando.js),
+ *  - manejo de su menú con cruceta/A o flechas/OK de la tele (nav.js).
+ * El juego no se modifica: siempre se juega la última versión publicada. */
+(function () {
+  'use strict';
+  var JUEGOS = {
+    alicantegt: {
+      titulo: 'AlicanteGT',
+      url: '/AlicanteGT/',
+      // en el menú de inicio está el botón grande «Conducir libre» / «Salir a cronometrar»
+      menu: function (d) { return botonTexto(d, /Conducir libre|Salir a cronometrar|Cargando Alicante|Continuar/); },
+      inicial: function (d) { return botonTexto(d, /Conducir libre|Salir a cronometrar|Continuar/); },
+      ayuda: 'Menú: cruceta o flechas para moverte · A u OK para elegir · En marcha: START = menú'
+    }
+  };
+
+  function botonTexto(d, re) {
+    if (!d) { return null; }
+    var l = d.querySelectorAll('button');
+    for (var i = 0; i < l.length; i++) { if (re.test(l[i].textContent) && l[i].getBoundingClientRect().width > 0) { return l[i]; } }
+    return null;
+  }
+
+  var q = new URLSearchParams(location.search), j = JUEGOS[q.get('j') || 'alicantegt'];
+  var marco = document.getElementById('juego'), aviso = document.getElementById('aviso');
+  if (!j) { aviso.textContent = 'Juego desconocido'; return; }
+  document.title = j.titulo + ' — GhostJuegos';
+
+  // Parámetros que pasan al juego tal cual (p. ej. ?q=6 calidad mínima, ?fps=1 contador)
+  var pasa = new URLSearchParams();
+  q.forEach(function (v, k) { if (k !== 'j') { pasa.set(k, v); } });
+  var s = pasa.toString();
+
+  GJMando.instala(window);                               // el propio marco exterior también lee el mando traducido
+  var nav = GJNav.crea({
+    win: function () { return marco.contentWindow; },
+    activo: function () { try { return !!j.menu(marco.contentDocument); } catch (e) { return false; } },
+    inicial: function (d) { return j.inicial(d); }
+  });
+
+  function muestra(t, ms) {
+    aviso.textContent = t; aviso.style.opacity = '1';
+    clearTimeout(muestra.t); muestra.t = setTimeout(function () { aviso.style.opacity = '0'; }, ms || 6000);
+  }
+
+  marco.addEventListener('load', function () {
+    var w = marco.contentWindow, d = marco.contentDocument;
+    if (!GJMando.instala(w)) { muestra('No se pudo preparar el mando para este juego'); return; }
+    d.addEventListener('keydown', function (e) { nav.tecla(e); }, true);
+    try { w.focus(); } catch (e) {}
+    muestra(j.ayuda, 8000);
+  });
+  document.addEventListener('keydown', function (e) { if (!nav.tecla(e)) { try { marco.contentWindow.focus(); } catch (x) {} } });
+
+  marco.src = j.url + (s ? '?' + s : '');
+  (function bucle() { nav.paso(); requestAnimationFrame(bucle); })();
+})();
+</script>
+</body>
+</html>

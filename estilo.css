@@ -1,0 +1,27 @@
+/* GhostJuegos · Un Fantasma en el Sistema */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0a1a;color:#f1eefc;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+body{background:radial-gradient(1200px 700px at 80% -10%,#2b1f5c 0,#0b0a1a 60%)}
+.cab{display:flex;align-items:center;gap:22px;padding:48px 80px 10px}
+.cab img{width:84px;height:84px}
+.cab h1{margin:0;font-size:52px;letter-spacing:.5px}
+.cab p{margin:4px 0 0;color:#b9b2d6;font-size:24px}
+main{padding:20px 80px 120px}
+h2{font-size:30px;color:#f8c537;margin:34px 0 18px}
+.fichas{display:flex;flex-wrap:wrap;gap:28px}
+.ficha{display:flex;flex-direction:column;justify-content:flex-end;width:380px;height:220px;padding:24px;border-radius:22px;color:#fff;text-decoration:none;font-size:30px;font-weight:700;background:#334155;border:3px solid transparent;transition:transform .12s}
+.ficha small{font-size:20px;font-weight:400;opacity:.85;margin-top:6px}
+.ficha:focus,.ficha:hover{transform:scale(1.04);border-color:#f8c537;outline:none}
+.pie{position:fixed;left:0;right:0;bottom:0;padding:18px 80px;color:#8d86ad;font-size:20px;background:linear-gradient(transparent,#0b0a1a 40%)}
+.pie a{color:#b9b2d6}
+.caja{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:34px 40px;max-width:1300px}
+.grande{font-size:64px;font-weight:800;color:#f8c537;margin:10px 0}
+.ayuda{font-size:28px;color:#d6d0ee}
+.peq{font-size:22px;color:#a8a3bf}
+.boton{display:inline-block;font-size:26px;padding:16px 30px;margin:18px 14px 0 0;border-radius:14px;border:0;background:#f8c537;color:#1a1033;font-weight:700;cursor:pointer;text-decoration:none}
+.boton.sec{background:rgba(255,255,255,.12);color:#fff}
+.barra{height:12px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;margin:20px 0}
+.barra i{display:block;height:100%;background:#f8c537;width:0}
+.vivo{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.vivo span{font-size:22px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.08);color:#8d86ad}
+.vivo span.on{background:#f8c537;color:#1a1033;font-weight:700}

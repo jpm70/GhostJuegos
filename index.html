@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<title>GhostJuegos — Un Fantasma en el Sistema</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="cab">
+  <img src="img/logo.png" alt="">
+  <div><h1>GhostJuegos</h1><p>Juegos de GitHub para la tele, con mando · sin instalar nada</p></div>
+</div>
+<main>
+  <h2>Juegos</h2>
+  <div class="fichas">
+    <a class="ficha" href="jugar.html?j=alicantegt" style="background:linear-gradient(135deg,#b45309,#7c2d12)">AlicanteGT<small>Conduce por Alicante en 3D</small></a>
+  </div>
+  <h2>Mando</h2>
+  <div class="fichas">
+    <a class="ficha" href="mando.html" style="background:linear-gradient(135deg,#4338ca,#1e1b4b)">Configurar el mando<small id="estado">Pulsa un botón del mando…</small></a>
+  </div>
+</main>
+<div class="pie">Flechas y OK del mando de la tele, o cruceta y A del mando · <a href="https://unfantasmaenelsistema.com">unfantasmaenelsistema.com</a></div>
+<script src="js/mando.js"></script>
+<script src="js/nav.js"></script>
+<script>
+(function () {
+  GJMando.instala(window);
+  var nav = GJNav.crea({ win: function () { return window; }, activo: function () { return true; }, inicial: function (d) { return d.querySelector('.ficha'); } });
+  document.addEventListener('keydown', function (e) { nav.tecla(e); });
+  var est = document.getElementById('estado');
+  (function bucle() {
+    nav.paso();
+    var c = GJMando.crudos();
+    est.textContent = !c.length ? 'Pulsa un botón del mando…' : (GJMando.mapaDe(c[0].id) ? 'Mando configurado ✓' : 'Mando sin configurar');
+    requestAnimationFrame(bucle);
+  })();
+})();
+</script>
+</body>
+</html>

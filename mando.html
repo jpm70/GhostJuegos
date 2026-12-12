@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Configurar el mando — GhostJuegos</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="cab">
+  <img src="img/logo.png" alt="">
+  <div><h1>Configurar el mando</h1><p id="nombre">Conecta el mando por USB y pulsa cualquier botón</p></div>
+</div>
+<main>
+  <div class="caja">
+    <div class="peq" id="paso">&nbsp;</div>
+    <div class="grande" id="pide">Pulsa cualquier botón del mando</div>
+    <div class="ayuda" id="ayuda">Se te irán pidiendo los botones uno a uno. Si alguno no lo tiene tu mando, pulsa OK en el mando de la tele para saltarlo.</div>
+    <div class="barra"><i id="prog"></i></div>
+    <div id="fin" style="display:none">
+      <div class="ayuda">Prueba el mando: cada botón que pulses se ilumina con su nombre.</div>
+      <div class="vivo" id="vivo"></div>
+      <a class="boton" href="index.html" id="volver">Listo, volver</a>
+      <a class="boton sec" href="mando.html" id="repetir">Repetir</a>
+    </div>
+  </div>
+</main>
+<div class="pie">El mapa se guarda solo en este navegador de la tele · <a href="https://unfantasmaenelsistema.com">unfantasmaenelsistema.com</a></div>
+<script src="js/mando.js"></script>
+<script src="js/nav.js"></script>
+<script>
+(function () {
+  var P = GJMando.PASOS, $ = function (id) { return document.getElementById(id); };
+  var fase = 'espera', i = 0, mapa = {}, reposo = null, pad = null, soltado = false, saltar = false;
+  var nav = null;
+
+  function snap(g) { return { b: g.buttons.map(function (x) { return x.pressed || x.value > 0.5; }), a: g.axes.slice() }; }
+  function enReposo(g) {
+    for (var j = 0; j < g.buttons.length; j++) { if (g.buttons[j].pressed || g.buttons[j].value > 0.3) { return false; } }
+    for (var k = 0; k < g.axes.length; k++) { if (Math.abs(g.axes[k] - reposo.a[k]) > 0.3) { return false; } }
+    return true;
+  }
+  function pinta() {
+    var p = P[i];
+    $('paso').textContent = 'Paso ' + (i + 1) + ' de ' + P.length;
+    $('pide').textContent = (p.t === 'e' ? 'Mueve el ' : 'Pulsa ') + p.txt;
+    $('ayuda').textContent = p.ayuda + '.';
+    $('prog').style.width = (100 * i / P.length) + '%';
+  }
+  function siguiente(f) {
+    if (f) { mapa[P[i].k] = f; }
+    i++; soltado = false;
+    if (i >= P.length) { termina(); } else { pinta(); }
+  }
+  function termina() {
+    GJMando.guardaMapa(pad.id, mapa);
+    fase = 'fin';
+    $('paso').textContent = 'Hecho';
+    $('pide').textContent = 'Mando configurado ✓';
+    $('ayuda').textContent = 'Guardado para «' + pad.id + '». Los juegos de GhostJuegos ya lo entienden.';
+    $('prog').style.width = '100%';
+    $('fin').style.display = 'block';
+    var v = $('vivo');
+    P.forEach(function (p) { var s = document.createElement('span'); s.id = 'v_' + p.k; s.textContent = p.txt; v.appendChild(s); });
+    GJMando.instala(window);
+    nav = GJNav.crea({ win: function () { return window; }, activo: function () { return fase === 'fin'; }, inicial: function () { return $('volver'); } });
+  }
+
+  // OK / Enter del mando de la tele: saltar el botón pedido (o navegar al final)
+  document.addEventListener('keydown', function (e) {
+    if (fase === 'pide' && (e.keyCode === 13)) { e.preventDefault(); saltar = true; }
+    else if (nav) { nav.tecla(e); }
+  });
+
+  function bucle() {
+    var l = GJMando.crudos(), g = null;
+    for (var j = 0; j < l.length; j++) { if (!pad || l[j].id === pad.id) { g = l[j]; break; } }
+    if (fase === 'espera' && g) {
+      pad = { id: g.id }; $('nombre').textContent = g.id;
+      fase = 'reposo';
+    }
+    if (fase === 'reposo' && g) {                      // espera a que se suelte todo para tomar la posición de reposo
+      var lleno = true;
+      for (var b = 0; b < g.buttons.length; b++) { if (g.buttons[b].pressed) { lleno = false; } }
+      if (lleno) { reposo = snap(g); fase = 'pide'; i = 0; pinta(); }
+    }
+    if (fase === 'pide' && g) {
+      if (saltar) { saltar = false; siguiente(null); }
+      else if (!soltado) { soltado = enReposo(g); }
+      else {
+        var p = P[i], f = null;
+        for (var k = 0; k < g.buttons.length && !f; k++) { if (g.buttons[k].pressed && !reposo.b[k]) { f = { b: k }; } }
+        if (!f) {
+          for (var a = 0; a < g.axes.length && !f; a++) {
+            var r = reposo.a[a], v = g.axes[a];
+            if (Math.abs(v - r) > 0.6) {
+              if (Math.abs(r) > 1.05) { f = { h: a, v: Math.round(v * 1000) / 1000 }; }          // cruceta «hat» en un solo eje
+              else if (p.t === 'e') { f = { e: a, s: v > r ? 1 : -1 }; }                         // stick
+              else { f = { a: a, s: v > r ? 1 : -1, r: Math.round(r * 1000) / 1000 }; }          // gatillo o cruceta en ejes
+            }
+          }
+        }
+        if (f) { siguiente(f); }
+      }
+    }
+    if (fase === 'fin') {
+      nav.paso();
+      var t = GJMando.traduce(g);
+      if (t) {
+        P.forEach(function (p) {
+          var on = p.t === 'b' ? (t.buttons[p.n] && t.buttons[p.n].pressed) : (t.axes[p.n] > 0.6);
+          var el = $('v_' + p.k); if (el) { el.className = on ? 'on' : ''; }
+        });
+      }
+    }
+    requestAnimationFrame(bucle);
+  }
+  bucle();
+})();
+</script>
+</body>
+</html>

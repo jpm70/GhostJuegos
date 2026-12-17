@@ -17,11 +17,13 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 <div id="aviso">Cargando…</div>
 <script src="js/mando.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/teclas.js"></script>
 <script>
 /* Abre un juego de jpm70.github.io dentro de un marco (mismo dominio) y le añade por fuera:
  *  - el mando traducido a la distribución estándar (mando.js),
- *  - manejo de su menú con cruceta/A o flechas/OK de la tele (nav.js).
- * El juego no se modifica: siempre se juega la última versión publicada. */
+ *  - manejo de su menú con cruceta/A o flechas/OK de la tele (nav.js),
+ *  - o, si el juego solo entiende el teclado, el mando convertido en teclas (teclas.js).
+ * El juego no se modifica. Los de Ghost Academy están copiados tal cual en juegos/ (mismo dominio). */
 (function () {
   'use strict';
   var JUEGOS = {
@@ -34,6 +36,19 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
       menu: function (d) { return botonTexto(d, /Conducir libre|Salir a cronometrar|Cargando Alicante|Continuar/); },
       inicial: function (d) { return botonTexto(d, /Conducir libre|Salir a cronometrar|Continuar/); },
       ayuda: 'Menú: cruceta o flechas para moverte · A u OK para elegir · En marcha: START = menú'
+    },
+    ghostman: {
+      titulo: 'GhostMan',
+      url: 'juegos/ghostman.html',
+      teclas: { arriba: 'ArrowUp', abajo: 'ArrowDown', izq: 'ArrowLeft', der: 'ArrowRight', a: 'Enter', b: 'Enter', start: 'p' },
+      ayuda: 'Cruceta o stick para moverte · A para empezar · START pausa · SELECT salir'
+    },
+    invaders: {
+      titulo: 'Ghost Invaders',
+      url: 'juegos/ghost-invaders.html',
+      teclas: { izq: 'ArrowLeft', der: 'ArrowRight', a: ' ', b: ' ', x: ' ', start: 'p' },
+      repite: { a: 180, b: 180, x: 180 },
+      ayuda: 'Cruceta o stick para moverte · A dispara (mantén para ráfaga) · START pausa · SELECT salir'
     }
   };
 
@@ -57,9 +72,11 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
   GJMando.instala(window);                               // el propio marco exterior también lee el mando traducido
   var nav = GJNav.crea({
     win: function () { return marco.contentWindow; },
-    activo: function () { try { return !!j.menu(marco.contentDocument); } catch (e) { return false; } },
-    inicial: function (d) { return j.inicial(d); }
+    activo: function () { try { return !!(j.menu && j.menu(marco.contentDocument)); } catch (e) { return false; } },
+    inicial: function (d) { return j.inicial ? j.inicial(d) : null; }
   });
+  var salir = function () { location.href = 'index.html'; };
+  var teclas = j.teclas ? GJTeclas.crea({ win: function () { return marco.contentWindow; }, mapa: j.teclas, repite: j.repite, alPulsar: { select: salir } }) : null;
 
   function muestra(t, ms) {
     aviso.textContent = t; aviso.style.opacity = '1';
@@ -76,7 +93,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
   document.addEventListener('keydown', function (e) { if (!nav.tecla(e)) { try { marco.contentWindow.focus(); } catch (x) {} } });
 
   marco.src = j.url + (s ? '?' + s : '');
-  (function bucle() { nav.paso(); requestAnimationFrame(bucle); })();
+  (function bucle() { nav.paso(); if (teclas) { teclas.paso(); } requestAnimationFrame(bucle); })();
 })();
 </script>
 </body>

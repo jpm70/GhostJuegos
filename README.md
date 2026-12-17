@@ -21,6 +21,7 @@ Juegos publicados en GitHub Pages para jugarlos **en la tele con un mando USB**,
 | GhostMan | [jugar.html?j=ghostman](https://jpm70.github.io/GhostJuegos/jugar.html?j=ghostman) |
 | Ghost Invaders | [jugar.html?j=invaders](https://jpm70.github.io/GhostJuegos/jugar.html?j=invaders) |
 | GhostByte | [jpm70.github.io/GhostByte](https://jpm70.github.io/GhostByte/) — juego propio con mando integrado ([repo](https://github.com/jpm70/GhostByte)) |
+| GhostRuta | [jpm70.github.io/GhostRuta](https://jpm70.github.io/GhostRuta/) — carreras propias, ligeras (falsa perspectiva), con mando integrado ([repo](https://github.com/jpm70/GhostRuta)) |
 
 GhostMan y Ghost Invaders son de [GhostGames](https://www.unfantasmaenelsistema.com/ghostgames/) (Ghost Academy): están **copiados sin cambios** en [`juegos/`](juegos/) para que estén en el mismo dominio que el adaptador. Si se actualiza el original, hay que volver a copiarlo.
 

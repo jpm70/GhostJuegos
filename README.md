@@ -33,6 +33,7 @@ Juegos publicados en GitHub Pages para jugarlos **en la tele con un mando USB**,
 | GhostBreaker | [jugar.html?j=breaker](https://jpm70.github.io/GhostJuegos/jugar.html?j=breaker) |
 | GhostByte | [jpm70.github.io/GhostByte](https://jpm70.github.io/GhostByte/) — juego propio con mando integrado ([repo](https://github.com/jpm70/GhostByte)) |
 | GhostRuta | [jpm70.github.io/GhostRuta](https://jpm70.github.io/GhostRuta/) — carreras propias, ligeras (falsa perspectiva), con mando integrado ([repo](https://github.com/jpm70/GhostRuta)) |
+| GhostBuffer | [jpm70.github.io/GhostBuffer](https://jpm70.github.io/GhostBuffer/) — puzle propio de paquetes de datos con malware que limpiar, con mando integrado ([repo](https://github.com/jpm70/GhostBuffer)) |
 
 Los juegos de [`juegos/`](juegos/) (GhostMan, Ghost Invaders, GhostGalaga, GhostRoids, GhostSOC, GhostBomber, GhostCrossing, GhostWorm y GhostBreaker) son de [GhostGames](https://www.unfantasmaenelsistema.com/ghostgames/) (Ghost Academy). Están **copiados sin cambios**, para que estén en el mismo dominio que el adaptador. Si se actualiza el original, hay que volver a copiarlo. El marco solo les oculta las barras de desplazamiento, porque en la tele sobra la información que traen debajo del tablero.
 

@@ -49,6 +49,51 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
       teclas: { izq: 'ArrowLeft', der: 'ArrowRight', a: ' ', b: ' ', x: ' ', start: 'p' },
       repite: { a: 180, b: 180, x: 180 },
       ayuda: 'Cruceta o stick para moverte · A dispara (mantén para ráfaga) · START pausa · SELECT salir'
+    },
+    galaga: {
+      titulo: 'GhostGalaga',
+      url: 'juegos/ghostgalaga.html',
+      teclas: { izq: 'ArrowLeft', der: 'ArrowRight', a: ' ', b: ' ', x: ' ', start: 'Enter' },
+      ayuda: 'Cruceta o stick para moverte · A dispara (mantén para ráfaga) · SELECT salir'
+    },
+    roids: {
+      titulo: 'GhostRoids',
+      url: 'juegos/ghostroids.html',
+      teclas: { izq: 'ArrowLeft', der: 'ArrowRight', arriba: 'ArrowUp', a: ' ', b: 'ArrowUp', x: 'h', y: 'h', start: 'Enter' },
+      pulsos: { a: 220 },
+      ayuda: 'Izquierda / derecha giran · Arriba o B empujan · A dispara (mantén para ráfaga) · X hiperespacio · SELECT salir'
+    },
+    soc: {
+      titulo: 'GhostSOC',
+      url: 'juegos/ghostsoc.html',
+      teclas: { start: 'p' },
+      raton: { sel: '#game', boton: 'a', vel: 0.75, yMin: 0.08, yMax: 0.9 },   // sin apuntar al marcador ni al suelo
+      ayuda: 'Stick o cruceta mueven la mira · A dispara · START pausa · SELECT salir'
+    },
+    bomber: {
+      titulo: 'GhostBomber',
+      url: 'juegos/ghostbomber.html',
+      teclas: { arriba: 'ArrowUp', abajo: 'ArrowDown', izq: 'ArrowLeft', der: 'ArrowRight', a: ' ', b: ' ', start: 'Enter' },
+      ayuda: 'Cruceta o stick para moverte · A pone un exploit · SELECT salir'
+    },
+    crossing: {
+      titulo: 'GhostCrossing',
+      url: 'juegos/ghostcrossing.html',
+      teclas: { arriba: 'ArrowUp', abajo: 'ArrowDown', izq: 'ArrowLeft', der: 'ArrowRight', a: 'Enter', start: 'Enter' },
+      repite: { arriba: 260, abajo: 260, izq: 260, der: 260 },
+      ayuda: 'Cruceta o stick para saltar (mantén para seguir saltando) · A para empezar · SELECT salir'
+    },
+    worm: {
+      titulo: 'GhostWorm',
+      url: 'juegos/ghostworm.html',
+      teclas: { arriba: 'ArrowUp', abajo: 'ArrowDown', izq: 'ArrowLeft', der: 'ArrowRight', a: 'Enter', start: 'p' },
+      ayuda: 'Cruceta o stick para girar · A para empezar · START pausa · SELECT salir'
+    },
+    breaker: {
+      titulo: 'GhostBreaker',
+      url: 'juegos/ghostbreaker.html',
+      teclas: { izq: 'ArrowLeft', der: 'ArrowRight', a: ' ', b: ' ', start: 'Enter' },
+      ayuda: 'Cruceta o stick mueven la pala · A lanza el escaneo · SELECT salir'
     }
   };
 
@@ -76,7 +121,9 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
     inicial: function (d) { return j.inicial ? j.inicial(d) : null; }
   });
   var salir = function () { location.href = 'index.html'; };
-  var teclas = j.teclas ? GJTeclas.crea({ win: function () { return marco.contentWindow; }, mapa: j.teclas, repite: j.repite, alPulsar: { select: salir } }) : null;
+  var teclas = j.teclas ? GJTeclas.crea({ win: function () { return marco.contentWindow; }, mapa: j.teclas, repite: j.repite, pulsos: j.pulsos, raton: j.raton, alPulsar: { select: salir } }) : null;
+
+  window.GJJuego = { datos: j, teclas: teclas, nav: nav };   // para pruebas desde la consola
 
   function muestra(t, ms) {
     aviso.textContent = t; aviso.style.opacity = '1';
@@ -87,6 +134,14 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
     var w = marco.contentWindow, d = marco.contentDocument;
     if (!GJMando.instala(w)) { muestra('No se pudo preparar el mando para este juego'); return; }
     d.addEventListener('keydown', function (e) { nav.tecla(e); }, true);
+    // juegos de Ghost Academy: traen información debajo del tablero; en la tele sobran las barras de desplazamiento
+    if (/^juegos\//.test(j.url)) {
+      try {
+        var st = d.createElement('style');
+        st.textContent = 'html,body{overflow:hidden!important;scrollbar-width:none}::-webkit-scrollbar{display:none}';
+        d.head.appendChild(st); w.scrollTo(0, 0); w.dispatchEvent(new w.Event('resize'));
+      } catch (e) {}
+    }
     try { w.focus(); } catch (e) {}
     muestra(j.ayuda, 8000);
   });
